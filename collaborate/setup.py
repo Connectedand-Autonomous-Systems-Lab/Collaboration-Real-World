@@ -27,6 +27,7 @@ setup(
         'console_scripts': [
             'bag_metrics_logger = collaborate.bag_metrics_logger:main',
             'bag_clock = collaborate.bag_clock:main',
+            'camera_viewer = collaborate.camera_viewer:main',
         ],
     },
 )

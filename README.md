@@ -79,57 +79,12 @@ Instead of using the userstudy data, if you want to have your own human headset,
 
 Every document related to Hololens2 can be found [here](hololens_ros2_bridge/README.md)
 
-Follow these commands to run on the RaspberryPi 5 mounted with OAKD stereo camera.
-Clone the following workspace to the RPi5 and build it. 
 
-To discover topics around other terminals in discover server setting, export the settings as instructed [here](https://docs.ros.org/en/humble/Tutorials/Advanced/Discovery-Server/Discovery-Server.html#daemon-s-related-tools)
+For stream the IMU and depth information from Hololens, run the hl2ss app from hololens. Then run the following on the middleware.
 
-Terminal 1 (RaspberryPi 5 connected with OAKD stereo camera)
 ```bash
-fastdds discovery -i 1 --udp-address 127.0.0.1 --udp-port 11888
-```
-
-Terminal 2 (RaspberryPi 5 connected with OAKD stereo camera)
-```bash
-cd ~/Documents/dai_ws
 source install/setup.bash
-export ROS_DISCOVERY_SERVER=";127.0.0.1:11888"  # be careful about the discovery server id. if it is 0; ROS_DISCOVERY_SERVER="<ip-address of TB4>:<port>". If it is 1;  ROS_DISCOVERY_SERVER=";<ip-address of TB4>:<port>" likewise
-ros2 launch depthai_ros_driver oak_stereo_minimal.launch.py  # This script is written based on the official depthai_ros_driver repo in a way only the necessary topics are querried from the OAKD camera.
-```
-
-Terminal 3 (RaspberryPi 5 connected with OAKD stereo camera)
-```bash
-cd ~/Documents/dai_ws
-source install/setup.bash
-export ROS_DISCOVERY_SERVER="<ip-address_of_middleware_machine>:11811;127.0.0.1:11888"
-export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml    #check the remote server prefix, udp address, port in this xml file
-ros2 launch depthimage_to_laserscan depthimage_to_laserscan-launch.py
-```
-
-For any two connected terminal, the following environment variables should be identical. check them by, 
-
-```bash
-printenv | grep -E 'ROS|RMW|FASTRTPS|FASTDDS|CYCLONE|DDS'
-```
-
-
-Then from the middleware machine run the following
-
-Terminal 1 (Middleware machine)
-```bash
-fastdds discovery -i 0 --udp-address <ip-address_of_middleware_machine> --udp-port 11811
-```
-
-Terminal 2 (Middleware machine)
-```bash
-export ROS_DISCOVERY_SERVER="<ip-address_of_middleware_machine>:11811"
-export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml    #check the remote server prefix, udp address (should be the one, you want to listen to), port in this xml file
-```
-
-You should see the /scan topic extracted from the stereo camera in Terminal 2. Restart ros daemon if needed.
-
-```bash
-ros2 daemon stop; ros2 daemon start
+ros2 launch hololens_ros2_bridge hololens_run_scan.launch.py live:=true slam:=true
 ```
 
 
@@ -162,6 +117,42 @@ export FASTRTPS_DEFAULT_PROFILES_FILE=super_client_configuration_file.xml    #ch
 ros2 action send_goal /robot_0/navigate_to_pose nav2_msgs/action/NavigateToPose "pose: {header: {frame_id: map}, pose: {position: {x: -0.84, y: -0.28, z: 0.0}, orientation:{x: 0.0, y: 0.0, z: 0, w: 1.0000000}}}" # Try this just to check whether the navigate to pose is working
 ```
 
+
+### Running Jackal
+
+First connect AGX to Jackal's Mini ITX computer using a RJ45 cable. Set the AGX network setting to listen to Mini ITX's static ip 192.168.1.131.
+
+Jackal automatically hosts a Zenoh server. This is similar to Discovery server too.  
+
+Terminal 1 (Middleware machine)
+To connect AGX on Jackal to any Middleware run the setup for setting Zenoh. 
+```bash
+cd /home/mayooran/Documents/Concord_realworld
+source src/collaborate/config/setup_zenoh_agx_jackal.bash  # change the robot ip in the setup file 
+rviz2 -d src/collaborate/rviz/jackal_nav.rviz
+```
+
+Terminal 2 (AGX on Jackal)
+
+Create a ros workspace on Jackal and copy the agx_jackal pkg to that src folder
+```bash
+mkdir -p ~/concord/src
+rsync -avhP /home/mayooran/Documents/Concord_realworld/src/agx_jackal agx@192.168.1.17:~/concord/src/ # Replace the source folder and agx host&ip
+```
+
+Then build the workspace and source the zenoh setup to use the ethernet to connect to jackal.
+```bash
+cd ~/concord
+colcon build
+source src/agx_jackal/config/setup_zenoh_ethernet.bash 
+```
+
+Then run the SLAM, Nav2 on the AGX.
+```bash
+cd ~/concord
+source install/setup.bash
+ros2 launch agx_jackal jackal_nav.launch.py
+```
 
 ## Known Errors
 

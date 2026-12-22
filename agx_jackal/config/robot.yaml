@@ -1,0 +1,78 @@
+serial_number: j100-0953
+version: 0
+system:
+  hosts:
+    - hostname: cpr-j100-0953
+      ip: 192.168.1.8
+    - hostname: Fuji
+      ip: 192.168.1.20
+  ros2:
+    namespace: j100_0953
+    domain_id: 4
+    middleware:
+      implementation: rmw_zenoh_cpp
+      discovery: server
+      servers:
+        - hostname: cpr-j100-0953
+        - hostname: Fuji
+          ip: 192.168.1.20
+    workspaces:
+      - "/home/mayooran/Documents/Jackal_startup/colcon_ws/install/setup.bash"
+platform:
+  mcu:
+    protocol: proton
+  extras:
+    ros_parameters:
+      teleop_twist_joy_node:
+        scale_linear.x: 0.6
+        scale_angular.yaw: 0.6
+        scale_linear_turbo.x: 1.5
+        scale_angular_turbo.yaw: 1.0
+    urdf:
+      package: njit01_description
+      path: urdf/njit01.urdf.xacro
+  attachments:
+    - name: front_fender
+      type: j100.fender
+    - name: rear_fender
+      type: j100.fender
+      rpy: [0.0, 0.0, 3.1415]
+links:
+  frame:
+    - name: lidar3d_0_scan
+      parent: lidar3d_0_sensor_link
+      xyz: [0.0, 0.0, 0.0]
+      rpy: [0.0, 0.0, 3.1415]
+sensors:
+  camera:
+    - model: stereolabs_zed
+      urdf_enabled: true
+      launch_enabled: true
+      parent: front_camera_mount
+      xyz: [0.0, 0.0, 0.0]
+      rpy: [0.0, 0.0, 0.0]
+      ros_parameters:
+        stereolabs_zed:
+          general.grab_frame_rate: 30
+          general.serial_number: 0
+          general.camera_model: 'zed2i'
+          general.grab_resolution: 'AUTO'
+  lidar3d:
+    - model: ouster_os1
+      urdf_enabled: true
+      launch_enabled: true
+      parent: lidar_top_plate_mount
+      xyz: [0.0, 0.0, 0.0]
+      rpy: [0.0, 0.0, 0.0]
+      ros_parameters:
+        ouster_driver:
+          sensor_hostname: 192.168.131.20
+          udp_dest: 192.168.131.1
+          lidar_port: 7502
+          imu_port: 7503
+          proc_mask: IMU|PCL|SCAN|IMG|RAW|TLM
+          use_system_default_qos: false
+          cap_type: fins
+          base_type: base
+          lidar_frame: lidar3d_0_scan_link
+          scan_ring: 16 # set to 16 if OS32, 32 if 0S64, 64, if OS128

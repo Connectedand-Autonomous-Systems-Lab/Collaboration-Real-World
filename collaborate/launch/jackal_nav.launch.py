@@ -105,9 +105,10 @@ def generate_launch_description():
         )],
     )
 
-    # return LaunchDescription(args + [rviz2, static_tf_scan, tf_relay, timed_slam])
-    return LaunchDescription(args + [rviz2, static_tf_scan, tf_relay, timed_slam, nav2])
-    # return LaunchDescription(args + [viz])
+    return LaunchDescription(args + [rviz2, static_tf_scan, tf_relay, timed_slam])
+    # return LaunchDescription(args + [ static_tf_scan, tf_relay, timed_slam, nav2])
+    # return LaunchDescription(args + [ rviz2, static_tf_scan, tf_relay, timed_slam, nav2])
+    # return LaunchDescription(args + [rviz2])
     # return LaunchDescription(args + [slam, viz])
     # return LaunchDescription(args + [slam, nav2])
     # return LaunchDescription(args + [viz, slam])

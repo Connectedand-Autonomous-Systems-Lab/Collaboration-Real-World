@@ -14,7 +14,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob(os.path.join('launch', '*launch.[pxy][yma]*'))),
         (os.path.join('share', package_name, 'config'), glob(os.path.join('config', '*.yaml'))),
-        (os.path.join('share', package_name, 'config'), glob(os.path.join('params', '*.yaml')))
+        (os.path.join('share', package_name, 'config'), glob(os.path.join('params', '*.yaml'))),
+        (os.path.join('share', package_name, 'rviz'), glob(os.path.join('rviz', '*.rviz')))
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -40,6 +41,8 @@ setup(
                 'image_saver = hololens_ros2_bridge.image_saver_node:main',
                 'odom_publisher = hololens_ros2_bridge.odom_publisher:main',
                 'tb4_basic_monitor = hololens_ros2_bridge.tb4_basic_monitor:main',
+                'hololens_run_to_scan = hololens_ros2_bridge.hololens_run_to_scan:main',
+                'hololens_live_scan = hololens_ros2_bridge.hololens_live_scan:main',
             ],
         },
     )
